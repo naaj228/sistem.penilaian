@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+/vendor
+/node_modules
+/database/*.sqlite
+/storage/logs/*.log
+.git
+.gitignore
+PRD_Sistem_Penilaian_Kinerja_PT_Mega_Jaya.docx
