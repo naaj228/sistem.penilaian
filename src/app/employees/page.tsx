@@ -20,9 +20,11 @@ export default async function EmployeesPage({
     error?: string;
   }>;
 }) {
-  const user = await requireAuth(['admin_hrd', 'manager_hrd']);
-  const openPeriod = await getOpenPeriod();
-  const params = await searchParams;
+  const [user, openPeriod, params] = await Promise.all([
+    requireAuth(['admin_hrd', 'manager_hrd']),
+    getOpenPeriod(),
+    searchParams,
+  ]);
 
   const search = (params.search ?? '').trim();
   const deptFilter = (params.department_id ?? '').trim();
@@ -46,7 +48,7 @@ export default async function EmployeesPage({
     query = query.eq('department_id', Number(deptFilter));
   }
 
-  const [{ data: usersData }, { data: deptsData }, { data: allProfiles }] =
+  const [{ data: usersData }, { data: deptsData }, { data: supervisorProfiles }] =
     await Promise.all([
       query,
       admin
@@ -54,13 +56,13 @@ export default async function EmployeesPage({
         .select('*')
         .eq('is_active', true)
         .order('name', { ascending: true }),
-      admin.from('profiles').select('id, name'),
+      admin.from('profiles').select('id, name').eq('role', 'supervisor'),
     ]);
 
   const users = (usersData ?? []) as Profile[];
   const departments = (deptsData ?? []) as Department[];
   const profileNameMap = new Map(
-    (allProfiles ?? []).map((p) => [p.id, p.name])
+    (supervisorProfiles ?? []).map((p) => [p.id, p.name])
   );
   const deptMap = new Map(departments.map((d) => [d.id, d]));
 
@@ -81,7 +83,7 @@ export default async function EmployeesPage({
           </p>
         </div>
         {user.role === 'admin_hrd' && (
-          <Link href="/employees/create" className="btn btn-primary">
+          <Link href="/employees/create" prefetch={false} className="btn btn-primary">
             + Tambah Karyawan
           </Link>
         )}
@@ -171,6 +173,7 @@ export default async function EmployeesPage({
                       <td>
                         <Link
                           href={`/employees/${emp.id}`}
+                          prefetch={false}
                           className="font-bold"
                           style={{ textDecoration: 'underline' }}
                         >
@@ -201,6 +204,7 @@ export default async function EmployeesPage({
                         >
                           <Link
                             href={`/employees/${emp.id}`}
+                            prefetch={false}
                             className="btn btn-outline btn-sm"
                           >
                             Detail
@@ -209,6 +213,7 @@ export default async function EmployeesPage({
                             <>
                               <Link
                                 href={`/employees/${emp.id}/edit`}
+                                prefetch={false}
                                 className="btn btn-outline btn-sm"
                               >
                                 Ubah

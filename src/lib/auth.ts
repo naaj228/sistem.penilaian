@@ -1,9 +1,10 @@
+import { cache } from 'react';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import type { AssessmentPeriod, Profile, UserRole } from '@/lib/types';
 
-export async function getCurrentUserProfile(): Promise<Profile | null> {
+export const getCurrentUserProfile = cache(async (): Promise<Profile | null> => {
   const supabase = await createClient();
   const {
     data: { user },
@@ -20,7 +21,7 @@ export async function getCurrentUserProfile(): Promise<Profile | null> {
 
   if (!profile) return null;
   return profile as Profile;
-}
+});
 
 export async function requireAuth(allowedRoles?: UserRole[]): Promise<Profile> {
   const profile = await getCurrentUserProfile();
@@ -44,7 +45,7 @@ export async function requireAuth(allowedRoles?: UserRole[]): Promise<Profile> {
   return profile;
 }
 
-export async function getOpenPeriod(): Promise<AssessmentPeriod | null> {
+export const getOpenPeriod = cache(async (): Promise<AssessmentPeriod | null> => {
   const admin = createAdminClient();
   const { data } = await admin
     .from('assessment_periods')
@@ -56,4 +57,4 @@ export async function getOpenPeriod(): Promise<AssessmentPeriod | null> {
     .maybeSingle();
 
   return (data as AssessmentPeriod | null) ?? null;
-}
+});

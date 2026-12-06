@@ -49,10 +49,10 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (user) {
+  if (user && (isGuestOnly || pathname === '/change-password')) {
     const { data: profile } = await supabase
       .from('profiles')
-      .select('is_active, must_change_password, role')
+      .select('is_active, must_change_password')
       .eq('id', user.id)
       .maybeSingle();
 
@@ -64,10 +64,10 @@ export async function middleware(request: NextRequest) {
     }
 
     if (profile?.must_change_password) {
-      if (pathname !== '/change-password' && pathname !== '/reset-password' && !pathname.startsWith('/api/')) {
+      if (pathname !== '/change-password') {
         return NextResponse.redirect(new URL('/change-password', request.url));
       }
-    } else if (pathname === '/change-password' || isGuestOnly) {
+    } else {
       return NextResponse.redirect(new URL('/dashboard', request.url));
     }
   }
