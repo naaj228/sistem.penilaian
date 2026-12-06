@@ -5,7 +5,12 @@ const GUEST_ONLY_PATHS = ['/login', '/forgot-password'];
 const AUTH_PUBLIC_PATHS = ['/login', '/forgot-password', '/reset-password', '/auth/callback'];
 
 export async function middleware(request: NextRequest) {
-  let supabaseResponse = NextResponse.next({ request });
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.delete('x-auth-user-id');
+
+  let supabaseResponse = NextResponse.next({
+    request: { headers: requestHeaders },
+  });
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -23,7 +28,9 @@ export async function middleware(request: NextRequest) {
         cookiesToSet: { name: string; value: string; options: CookieOptions }[]
       ) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-        supabaseResponse = NextResponse.next({ request });
+        supabaseResponse = NextResponse.next({
+          request: { headers: requestHeaders },
+        });
         cookiesToSet.forEach(({ name, value, options }) =>
           supabaseResponse.cookies.set(name, value, options)
         );
@@ -34,6 +41,17 @@ export async function middleware(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  if (user) {
+    requestHeaders.set('x-auth-user-id', user.id);
+    const updatedResponse = NextResponse.next({
+      request: { headers: requestHeaders },
+    });
+    supabaseResponse.cookies.getAll().forEach((c) => {
+      updatedResponse.cookies.set(c);
+    });
+    supabaseResponse = updatedResponse;
+  }
 
   const pathname = request.nextUrl.pathname;
   const isGuestOnly = GUEST_ONLY_PATHS.some((p) => pathname.startsWith(p));

@@ -20,11 +20,7 @@ export default async function EmployeesPage({
     error?: string;
   }>;
 }) {
-  const [user, openPeriod, params] = await Promise.all([
-    requireAuth(['admin_hrd', 'manager_hrd']),
-    getOpenPeriod(),
-    searchParams,
-  ]);
+  const params = await searchParams;
 
   const search = (params.search ?? '').trim();
   const deptFilter = (params.department_id ?? '').trim();
@@ -48,16 +44,23 @@ export default async function EmployeesPage({
     query = query.eq('department_id', Number(deptFilter));
   }
 
-  const [{ data: usersData }, { data: deptsData }, { data: supervisorProfiles }] =
-    await Promise.all([
-      query,
-      admin
-        .from('departments')
-        .select('*')
-        .eq('is_active', true)
-        .order('name', { ascending: true }),
-      admin.from('profiles').select('id, name').eq('role', 'supervisor'),
-    ]);
+  const [
+    user,
+    openPeriod,
+    { data: usersData },
+    { data: deptsData },
+    { data: supervisorProfiles },
+  ] = await Promise.all([
+    requireAuth(['admin_hrd', 'manager_hrd']),
+    getOpenPeriod(),
+    query,
+    admin
+      .from('departments')
+      .select('*')
+      .eq('is_active', true)
+      .order('name', { ascending: true }),
+    admin.from('profiles').select('id, name').eq('role', 'supervisor'),
+  ]);
 
   const users = (usersData ?? []) as Profile[];
   const departments = (deptsData ?? []) as Department[];

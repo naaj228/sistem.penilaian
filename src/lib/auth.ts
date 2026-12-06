@@ -1,22 +1,29 @@
 import { cache } from 'react';
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import type { AssessmentPeriod, Profile, UserRole } from '@/lib/types';
 
 export const getCurrentUserProfile = cache(async (): Promise<Profile | null> => {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const reqHeaders = await headers();
+  let userId = reqHeaders.get('x-auth-user-id');
 
-  if (!user) return null;
+  if (!userId) {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) return null;
+    userId = user.id;
+  }
 
   const admin = createAdminClient();
   const { data: profile } = await admin
     .from('profiles')
     .select('*')
-    .eq('id', user.id)
+    .eq('id', userId)
     .single();
 
   if (!profile) return null;

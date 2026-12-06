@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import './globals.css';
 
+export const preferredRegion = 'sin1';
+
 export const metadata: Metadata = {
   title: 'Mega Jaya — Sistem Informasi SDM & Kinerja Karyawan',
   description:
