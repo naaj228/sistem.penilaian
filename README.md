@@ -1,59 +1,80 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Mega Jaya — Sistem Informasi SDM & Penilaian Kinerja Karyawan (Next.js + Supabase)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web penilaian kinerja karyawan berbasis KPI untuk **PT Mega Jaya**, dibangun menggunakan **Next.js (App Router + TypeScript)**, **Supabase** (PostgreSQL + Auth + Row Level Security), **Chart.js**, **jsPDF**, dan **ExcelJS** — siap di-deploy ke **Vercel**.
 
-## About Laravel
+## Fitur Utama
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **4 Role Pengguna**:
+  - **Admin HRD**: Kelola data karyawan & akun (password sementara otomatis + wajib ganti saat login pertama), kelola departemen (1 supervisor aktif per departemen), kelola periode penilaian (`Draft` → `Terbuka` → `Ditutup`), pantau progres & rekap penilaian.
+  - **Manager HRD**: Dashboard analitik dengan grafik batang rata-rata per departemen & grafik tren bulanan, detail tiap departemen, rekap penilaian, serta unduh laporan **PDF** dan **Excel (.xlsx)**.
+  - **Supervisor**: Penilaian tim departemennya pada periode terbuka menggunakan 5 indikator KPI tetap (skala 1–5) dengan perhitungan nilai akhir otomatis (skala 0–100) dan kategori kinerja.
+  - **Karyawan**: Melihat hasil penilaian & grafik perkembangan kinerja untuk periode yang telah ditutup beserta rincian per indikator KPI.
+- **5 Indikator KPI Tetap (Total Bobot 100%)**:
+  1. Produktivitas Kerja (30%)
+  2. Kualitas Pekerjaan (25%)
+  3. Kepatuhan terhadap SOP (20%)
+  4. Ketepatan Waktu (15%)
+  5. Kerja Sama Tim (10%)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Persiapan Supabase
 
-## Learning Laravel
+1. Buat project baru di [Supabase Dashboard](https://supabase.com/dashboard).
+2. Buka **SQL Editor**, salin seluruh isi file [`supabase/schema.sql`](./supabase/schema.sql), lalu jalankan (**Run**).
+   - File ini membuat seluruh tabel (`departments`, `profiles`, `kpi_indicators`, `assessment_periods`, `assessments`, `assessment_details`), index, trigger `updated_at`, kebijakan **Row Level Security (RLS)**, dan mengisi 5 indikator KPI awal.
+3. Buka **Project Settings → API** dan catat:
+   - `Project URL` (`NEXT_PUBLIC_SUPABASE_URL`)
+   - `anon public` key (`NEXT_PUBLIC_SUPABASE_ANON_KEY`)
+   - `service_role` key (`SUPABASE_SERVICE_ROLE_KEY`)
+4. Untuk fitur **Lupa Password**, buka **Authentication → URL Configuration**:
+   - **Site URL**: `https://domain-vercel-anda.vercel.app` (atau `http://localhost:3000` saat lokal)
+   - **Redirect URLs**: tambahkan `https://domain-vercel-anda.vercel.app/auth/callback` dan `http://localhost:3000/auth/callback`
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+---
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Menjalankan di Lokal
 
-## Laravel Sponsors
+1. Salin `.env.example` menjadi `.env.local` dan isi kredensial Supabase:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+cp .env.example .env.local
+```
 
-### Premium Partners
+2. Install dependensi:
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```bash
+npm install
+```
 
-## Contributing
+3. Seed akun Admin HRD awal & verifikasi indikator KPI:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+npm run seed
+```
 
-## Code of Conduct
+Akun awal yang dibuat:
+- **Email**: `admin@megajaya.co.id`
+- **Password**: `password123`
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+4. Jalankan server development:
 
-## Security Vulnerabilities
+```bash
+npm run dev
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Buka `http://localhost:3000` di browser.
 
-## License
+---
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Deploy ke Vercel
+
+1. Push repository ini ke GitHub/GitLab/Bitbucket.
+2. Buka [Vercel Dashboard](https://vercel.com/new) dan import repository Anda (Framework Preset otomatis terdeteksi sebagai **Next.js**).
+3. Pada bagian **Environment Variables**, tambahkan:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `SUPABASE_SERVICE_ROLE_KEY`
+   - `NEXT_PUBLIC_APP_URL` → isi dengan URL production Vercel Anda (contoh: `https://mega-jaya-kpi.vercel.app`)
+4. Klik **Deploy**.
+5. Pastikan Anda sudah menjalankan `supabase/schema.sql` di SQL Editor dan `npm run seed` (sekali saja dari lokal dengan `.env.local` mengarah ke project Supabase tersebut) agar akun `admin@megajaya.co.id` tersedia.
