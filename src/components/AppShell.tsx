@@ -60,7 +60,7 @@ export function AppShell({ user, openPeriod, children }: AppShellProps) {
         <nav className="sidebar-nav">
           <Link
             href="/dashboard"
-            prefetch={false}
+            prefetch={true}
             className={`nav-link ${isActive(['/dashboard']) ? 'active' : ''}`}
             onClick={() => setSidebarOpen(false)}
           >
@@ -70,7 +70,7 @@ export function AppShell({ user, openPeriod, children }: AppShellProps) {
           {(isAdmin || isManager) && (
             <Link
               href="/employees"
-              prefetch={false}
+              prefetch={true}
               className={`nav-link ${isActive(['/employees']) ? 'active' : ''}`}
               onClick={() => setSidebarOpen(false)}
             >
@@ -82,7 +82,7 @@ export function AppShell({ user, openPeriod, children }: AppShellProps) {
             <>
               <Link
                 href="/departments"
-                prefetch={false}
+                prefetch={true}
                 className={`nav-link ${isActive(['/departments']) ? 'active' : ''}`}
                 onClick={() => setSidebarOpen(false)}
               >
@@ -90,7 +90,7 @@ export function AppShell({ user, openPeriod, children }: AppShellProps) {
               </Link>
               <Link
                 href="/periods"
-                prefetch={false}
+                prefetch={true}
                 className={`nav-link ${isActive(['/periods']) ? 'active' : ''}`}
                 onClick={() => setSidebarOpen(false)}
               >
@@ -101,7 +101,7 @@ export function AppShell({ user, openPeriod, children }: AppShellProps) {
 
           <Link
             href="/kpi-indicators"
-            prefetch={false}
+            prefetch={true}
             className={`nav-link ${isActive(['/kpi-indicators']) ? 'active' : ''}`}
             onClick={() => setSidebarOpen(false)}
           >
@@ -111,7 +111,7 @@ export function AppShell({ user, openPeriod, children }: AppShellProps) {
           {isSupervisor && (
             <Link
               href="/team-assessments"
-              prefetch={false}
+              prefetch={true}
               className={`nav-link ${isActive(['/team-assessments']) ? 'active' : ''}`}
               onClick={() => setSidebarOpen(false)}
             >
@@ -122,7 +122,7 @@ export function AppShell({ user, openPeriod, children }: AppShellProps) {
           {(isAdmin || isManager) && (
             <Link
               href="/recap"
-              prefetch={false}
+              prefetch={true}
               className={`nav-link ${isActive(['/recap']) ? 'active' : ''}`}
               onClick={() => setSidebarOpen(false)}
             >
@@ -133,7 +133,7 @@ export function AppShell({ user, openPeriod, children }: AppShellProps) {
           {isEmployee && (
             <Link
               href="/my-results"
-              prefetch={false}
+              prefetch={true}
               className={`nav-link ${
                 isActive(['/my-results', '/assessments']) ? 'active' : ''
               }`}
@@ -212,7 +212,7 @@ export function AppShell({ user, openPeriod, children }: AppShellProps) {
         <div className="mobile-nav-bar">
           <Link
             href="/dashboard"
-            prefetch={false}
+            prefetch={true}
             className={`mobile-nav-btn ${isActive(['/dashboard']) ? 'active' : ''}`}
           >
             Beranda
@@ -220,7 +220,7 @@ export function AppShell({ user, openPeriod, children }: AppShellProps) {
           {(isAdmin || isManager) && (
             <Link
               href="/employees"
-              prefetch={false}
+              prefetch={true}
               className={`mobile-nav-btn ${isActive(['/employees']) ? 'active' : ''}`}
             >
               Karyawan
@@ -230,14 +230,14 @@ export function AppShell({ user, openPeriod, children }: AppShellProps) {
             <>
               <Link
                 href="/departments"
-                prefetch={false}
+                prefetch={true}
                 className={`mobile-nav-btn ${isActive(['/departments']) ? 'active' : ''}`}
               >
                 Departemen
               </Link>
               <Link
                 href="/periods"
-                prefetch={false}
+                prefetch={true}
                 className={`mobile-nav-btn ${isActive(['/periods']) ? 'active' : ''}`}
               >
                 Periode
@@ -246,7 +246,7 @@ export function AppShell({ user, openPeriod, children }: AppShellProps) {
           )}
           <Link
             href="/kpi-indicators"
-            prefetch={false}
+            prefetch={true}
             className={`mobile-nav-btn ${isActive(['/kpi-indicators']) ? 'active' : ''}`}
           >
             KPI
@@ -254,7 +254,7 @@ export function AppShell({ user, openPeriod, children }: AppShellProps) {
           {isSupervisor && (
             <Link
               href="/team-assessments"
-              prefetch={false}
+              prefetch={true}
               className={`mobile-nav-btn ${isActive(['/team-assessments']) ? 'active' : ''}`}
             >
               Penilaian Tim
@@ -263,7 +263,7 @@ export function AppShell({ user, openPeriod, children }: AppShellProps) {
           {(isAdmin || isManager) && (
             <Link
               href="/recap"
-              prefetch={false}
+              prefetch={true}
               className={`mobile-nav-btn ${isActive(['/recap']) ? 'active' : ''}`}
             >
               Rekap
@@ -272,7 +272,7 @@ export function AppShell({ user, openPeriod, children }: AppShellProps) {
           {isEmployee && (
             <Link
               href="/my-results"
-              prefetch={false}
+              prefetch={true}
               className={`mobile-nav-btn ${
                 isActive(['/my-results', '/assessments']) ? 'active' : ''
               }`}
